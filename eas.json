@@ -9,7 +9,9 @@
       "distribution": "internal"
     },
     "preview": {
-      "distribution": "internal"
+      "android": {
+        "artifactPath": "dist/student-productivity.apk"
+      }
     },
     "production": {
       "autoIncrement": true
