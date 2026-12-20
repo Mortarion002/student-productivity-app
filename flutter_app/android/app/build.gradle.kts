@@ -31,7 +31,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Installs beside the store app, so testing never touches real data.
+            applicationIdSuffix = ".dev"
+            resValue("string", "app_name", "Planner (dev)")
+        }
         release {
+            resValue("string", "app_name", "Student Planner")
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
