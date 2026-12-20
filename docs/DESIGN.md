@@ -1,6 +1,6 @@
-# Student Planner: Kotlin rewrite, design spec
+# Student Planner: Flutter rewrite, design spec
 
-Status: **draft for review** (Phase 1). Nothing in this document is built yet.
+Status: **approved** (Phase 1), retargeted from Kotlin to **Flutter** on 2026-12-20. Sizes below are Flutter logical pixels (written dp) and text sizes are font-scaled (written sp).
 Companion: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ---
@@ -142,7 +142,7 @@ account and no network. Everything is stored in AsyncStorage plus app-private fi
 The dark palette leans warm and green-grey so that it matches the specified glass tint `rgba(28,31,28,0.82)`.
 
 ### 3.3 Typography: Plus Jakarta Sans
-Bundled as static TTFs (OFL licence) in weights 400, 500, 600, 700 and 800. Sizes are in `sp`, so they follow the system font scale. Numbers use `fontFeatureSettings = "tnum"` (tabular figures) so totals don't jitter.
+Bundled as static TTFs (OFL licence) in weights 400, 500, 600, 700 and 800. Sizes follow the system text scale. Numbers use `FontFeature.tabularFigures()` so totals don't jitter.
 
 | Style | Size / line | Weight | Use |
 |---|---|---|---|
@@ -160,7 +160,7 @@ Bundled as static TTFs (OFL licence) in weights 400, 500, 600, 700 and 800. Size
 - **Radii:** card 24 · tile and inner card 20 · input 16 · thumbnail 14 · chip and pill full · glass bar 33 · glass button 33 (circle).
 - **Spacing (4 dp grid):** 4, 8, 12, 16, 20, 24, 32, 40. Screen side padding 20; gap between cards 12; card padding 20.
 - **Elevation:** content has **no shadows**, only a 1 dp `border`. Shadows are reserved for floating chrome: the glass bar and button (`0 8 24` ink @ 12%), sheets and snackbars.
-- **Touch targets:** at least 48×48 dp, including the hit area of small chips (via `minimumInteractiveComponentSize`).
+- **Touch targets:** at least 48×48 dp, including the hit area of small chips (via `MaterialTapTargetSize.padded` and explicit 48 dp hit boxes).
 
 ### 3.5 Motion
 | Token | Value | Use |
@@ -170,7 +170,7 @@ Bundled as static TTFs (OFL licence) in weights 400, 500, 600, 700 and 800. Size
 | `slow` | 320 ms | Hero number count-up, chart reveal |
 | `navSpring` | spring dampingRatio 0.78, stiffness 380 | Nav pill indicator slide |
 
-**Reduced motion:** when the system animator scale is 0 or "Remove animations" is on (`LocalReducedMotion`), springs and slides become instant or a 120 ms crossfade, count-ups show the final value, and there's no parallax. Haptics stay on.
+**Reduced motion:** when the system animator scale is 0 or "Remove animations" is on (`MediaQuery.disableAnimations`, exposed as `context.reducedMotion`), springs and slides become instant or a 120 ms crossfade, count-ups show the final value, and there's no parallax. Haptics stay on.
 
 ---
 
@@ -190,8 +190,8 @@ Bundled as static TTFs (OFL licence) in weights 400, 500, 600, 700 and 800. Size
 **Glass bar**
 - Height 66 dp, radius 33, 8 dp inner padding. Four equal-weight tabs, each icon (24 dp) over label (`label` style).
 - **Material:** frosted white at 65% opacity with background blur.
-  - API 31 and up: the [Haze](https://github.com/chrisbanes/haze) library (`RenderEffect` blur). Radius 24 dp, tint `#FFFFFF` @ 65%, plus a subtle 2% noise.
-  - API 26–30: no blur. Solid translucent `#FFFFFF` @ 92% so text underneath can't bleed through and hurt legibility.
+  - Default: `BackdropFilter` with `ImageFilter.blur(sigma 24)` clipped to the bar's rounded rect, tint `#FFFFFF` @ 65%.
+  - Fallback (Android API < 31, or when the platform disables blur): no blur. Solid translucent `#FFFFFF` @ 92% so text underneath can't bleed through and hurt legibility.
 - **Outline:** 1 dp `#FFFFFF` @ 70% inner stroke, plus a 1 dp outer hairline in ink @ 6%.
 - **Top highlight:** a 1 dp line inset 16 dp from each end, a vertical gradient from white @ 90% to transparent, giving a lit-from-above edge.
 - **Shadow:** `0 8 24` ink @ 12%, plus an ambient `0 1 2` ink @ 6%.
@@ -212,9 +212,9 @@ Its content description changes to match ("New task", and so on). This replaces 
 **Behaviour**
 - Visible only on the four top-level destinations. On pushed screens (detail, editor, settings) it slides down and fades out over 220 ms, or simply hides under reduced motion.
 - Re-selecting the current tab scrolls it to the top, then pops it to its root.
-- The bar hides while the IME (keyboard) is open.
+- The bar hides while the keyboard is open (`MediaQuery.viewInsets.bottom > 0`).
 - Content scrolls *under* the bar: list bottom padding = 66 + 16 + nav-bar inset + 16.
-- Semantics: the bar is a `selectableGroup`; each tab has `Role.Tab` and its selected state. The button announces its contextual label.
+- Semantics: each tab is a `Semantics(button: true, selected: …)` with its label, inside a `Semantics(container: true)` group. The button announces its contextual label.
 
 ---
 
@@ -250,12 +250,12 @@ flowchart TD
   S --> AB[About]
 ```
 
-- **Top-level:** Home, Planner, Notes, Money. Tab switches use `saveState` and `restoreState`, so each tab keeps its scroll position and back stack.
+- **Top-level:** Home, Planner, Notes, Money. Each tab is a branch of a go_router `StatefulShellRoute`, so it keeps its own navigator, scroll position and back stack.
 - **Back:** Android back and predictive back pop within the current tab. From the root of a non-Home tab, back goes to Home. From Home, back exits the app.
 - **Editors** are full-screen routes with an `id: String? = null` argument (null means create). Leaving an editor with unsaved changes asks "Discard changes?". Saving pops back to where you came from, never `replace`.
 - **Settings** opens from the avatar/gear button on Home's top bar. The drawer, the fake profile and "Sign out" are **removed** (there are no accounts).
 - **Insights** merges both analytics screens and is reached from the Home tile, the Money hero and its overflow menu.
-- **Deep links:** `studentplanner://task/{id}`, `…/note/{id}` and `…/expense/{id}` (cheap with type-safe routes, and useful later for reminders).
+- **Deep links:** `studentplanner://task/{id}`, `…/note/{id}` and `…/expense/{id}` (path routes in go_router; useful later for reminders).
 
 ---
 
@@ -314,8 +314,8 @@ All screens use the `bg` canvas and 20 dp side padding. Top-level screens have a
 ### 6.6 Note editor
 - Small top bar: back (asks about discarding unsaved changes) and **Save** as a text button in `accentInk`.
 - Title field (`title` style, no box) above the rich-text body.
-- **Formatting toolbar** docked above the keyboard (IME-aware): Bold, Italic, Underline, Strike, Bullet list, Numbered list, Link, Image, Undo, Redo. 48 dp buttons; the active style gets an `accent` @ 14% pill behind it.
-- Images are picked with the Android Photo Picker (no storage permission needed), downscaled to 1200 px and JPEG q70 (as today), stored in app-private storage, and **shown inline in the editor**. There's no placeholder text.
+- **Formatting toolbar** docked above the keyboard: Bold, Italic, Underline, Strike, Bullet list, Numbered list, Link, Image, Undo, Redo. 48 dp buttons; the active style gets an `accent` @ 14% pill behind it.
+- Images are picked with `image_picker` (it uses the Android Photo Picker, so no storage permission is needed), downscaled to 1200 px and JPEG q70 (as today), stored in app-private storage, and **shown inline in the editor**. There's no placeholder text.
 - An attachments strip below the body shows 72 dp thumbnails, each with a 48 dp remove target.
 
 ### 6.7 Money (Expenses)
@@ -342,12 +342,12 @@ All screens use the `bg` canvas and 20 dp side padding. Top-level screens have a
   - **Month** shows a month stepper (‹ Dec 2026 ›).
   - **All** charts the last 30 days, as today; the stat tiles cover all time.
 - Four stat tiles in a 2×2 grid: Total spent (`tileOrange`), Avg / expense, Transactions, Daily average. Values in `numberLarge`.
-- **Spending chart:** a Vico line or area chart with an `accent` line over a gradient fill, `border` grid lines, tap-to-scrub with a tooltip, and a dark-mode-aware palette. Daily buckets are computed **in local time**.
+- **Spending chart:** an `fl_chart` line or area chart with an `accent` line over a gradient fill, `border` grid lines, tap-to-scrub with a tooltip, and a dark-mode-aware palette. Daily buckets are computed **in local time**.
 - **Categories:** a ranked list, each row with its glyph, name, ₹, % and a proportional bar in the category colour.
 - An "Include archived" switch (from the orphaned screen).
 
 ### 6.10 Settings
-- **Appearance:** Theme, as a segmented System / Light / Dark control. The accent-colour picker is **removed**, since the brand accent is now fixed (open question Q3).
+- **Appearance:** Theme, as a segmented System / Light / Dark control. The accent-colour picker is **removed**, since the brand accent is now fixed (decided).
 - **Data:**
   - "Back up all data…" exports one JSON file of tasks, notes (with images zipped) and expenses via the system file picker or share sheet.
   - "Restore from backup…"
@@ -357,10 +357,10 @@ All screens use the `bg` canvas and 20 dp side padding. Top-level screens have a
 - Footer: app version, plus "Data stays on this device."
 
 ### 6.11 Help & feedback · About
-Kept as simple content pages in the new style. The feedback button opens `Intent.ACTION_SENDTO mailto:` to the existing support address, with a fallback "Copy email" if no mail app is installed. About shows the app name, version, a description with the typo fixed, the Apache-2.0 licence and open-source licences (via the AboutLibraries plugin).
+Kept as simple content pages in the new style. The feedback button opens a `mailto:` link through `url_launcher` to the existing support address, with a fallback "Copy email" if no mail app is installed. About shows the app name, version, a description with the typo fixed, the Apache-2.0 licence and open-source licences (Flutter's built-in `showLicensePage`).
 
 ### 6.12 Quick-add sheet
-An M3 modal bottom sheet with three large tiles in a row: **Task** (`tileGreen`), **Note** (`tileBlue`) and **Expense** (`tileOrange`). Each has a 28 dp glyph and a label, is 96 dp tall, and has radius 20. The sheet has a drag handle and dismisses on scrim tap.
+A Material 3 modal bottom sheet with three large tiles in a row: **Task** (`tileGreen`), **Note** (`tileBlue`) and **Expense** (`tileOrange`). Each has a 28 dp glyph and a label, is 96 dp tall, and has radius 20. The sheet has a drag handle and dismisses on scrim tap.
 
 ### 6.13 System feedback
 - **Snackbar:** an ink background with white text and an `accent` action label, floating 12 dp above the glass bar. Used for undo, save confirmations and errors.
@@ -373,8 +373,8 @@ An M3 modal bottom sheet with three large tiles in a row: **Task** (`tileGreen`)
 
 | Component | Notes |
 |---|---|
-| `PlannerTheme` | Light and dark `ColorScheme`s built from the tokens; a custom `PlannerColors` extension for tiles, hero and positive colours; typography; shapes; `LocalReducedMotion` |
-| `GlassNavBar`, `GlassActionButton`, `GlassSurface` | Haze-based, with fallback; animated indicator |
+| `PlannerTheme` | Light and dark `ThemeData` built from the tokens; a `PlannerColors` `ThemeExtension` for tiles, hero, glass and positive colours; typography; shapes; reduced-motion helpers |
+| `GlassNavBar`, `GlassActionButton`, `GlassSurface` | `BackdropFilter`-based, with fallback; animated indicator |
 | `AppCard` | White, radius 24, 1 dp border, optional click (with ripple clipped to shape) |
 | `SoftTile` | Tinted tile with a label/value slot |
 | `HeroCard`, `PillButton` | The dark hero; pill buttons in accent, ghost and on-hero variants |
@@ -382,30 +382,33 @@ An M3 modal bottom sheet with three large tiles in a row: **Task** (`tileGreen`)
 | `StatTile`, `ProgressRing`, `CategoryBar` | Insights building blocks |
 | `FilterChipRow`, `SegmentedControl` | 48 dp hit areas, count badges |
 | `TaskRow`, `ExpenseRow`, `NoteCard` | Feature rows live in their own feature modules and use these primitives |
-| `SwipeToAction` | Wrapper around `SwipeToDismissBox` with themed backgrounds and haptics |
+| `SwipeToAction` | Wrapper around `Dismissible` with themed backgrounds, haptics and accessibility actions |
 | `PlannerTopBar` | Large and small variants with scroll collapse |
 | `PrimaryButton`, `TextAction`, `IconButton48` | |
 | `PlannerTextField`, `AmountField`, `DateChipRow` | |
 | `EmptyState`, `UndoSnackbarHost`, `ConfirmDialog` | |
 | `CategoryGlyph` | Icon + tile colour per expense category; unknown categories map to Other |
 
-Icons: Material Symbols Rounded (outlined at rest; filled when selected in the nav bar). Emoji are not used as icons.
+Icons: Material Symbols Rounded (`material_symbols_icons`) (outlined at rest; filled when selected in the nav bar). Emoji are not used as icons.
 
 ---
 
 ## 8. Accessibility checklist (acceptance criteria for Phase 2)
-- [ ] Every interactive element is at least 48×48 dp and has a content description or merged semantics.
+- [ ] Every interactive element is at least 48×48 dp and has a semantic label or merged semantics.
 - [ ] Body text contrast is at least 4.5:1 and large text and icons at least 3:1, in both themes. Checked by a unit test over the token pairs.
 - [ ] The UI is usable at 200% font scale; the glass bar labels shrink to icon-only below 360 dp width or above 1.5× font scale.
 - [ ] Reduced motion is honoured: no spring, slide or count-up animations.
-- [ ] TalkBack works: the tab bar is announced as tabs, swipe actions are also available as custom accessibility actions, and check circles announce done or not done.
+- [ ] TalkBack (and VoiceOver) works: the tab bar is announced as tabs, swipe actions are also available as custom accessibility actions, and check circles announce done or not done.
 - [ ] Back and predictive back work on every screen.
 
 ---
 
-## 9. Open questions for review
-1. **Platforms.** Kotlin + Compose means **Android only**. The Expo app also targets iOS (`supportsTablet`) and web. Is dropping iOS and web acceptable? The alternative is Compose Multiplatform, which costs more and has weaker blur and date-picker support on iOS.
-2. **Tabs.** I've proposed Home · Planner · Notes · Money, with Insights as a pushed screen. The current bar has Analytics as a tab and no Home. OK?
-3. **Accent picker and profile.** I've proposed removing the (non-working) accent-colour picker, the fake profile and "Sign out". OK?
-4. **Small enhancements** beyond strict parity, each cheap and separable: notes search, pin, Insights month stepper, full backup/restore, decimals in amounts, and the In-progress filter. Keep them all, or trim?
-5. **Contrast deviations** from the brief (ink labels on orange; `accentInk` and `onPositiveContainer` for small text). OK?
+## 9. Decisions (answered 2026-12-20)
+1. **Platform and stack:** Flutter instead of Kotlin. Android is the shipping target; the code stays cross-platform, so iOS is possible later (it can't be built on this Windows machine).
+2. **Tabs:** Home · Planner · Notes · Money, with Insights as a pushed screen. Approved.
+3. **Removed:** the drawer, the fake profile, "Sign out" (there is no sign-in or sign-up anywhere) and the accent-colour picker.
+4. **Small enhancements:** left to my judgement. Kept: pin, notes search, Insights month stepper, full backup/restore, paise in amounts, the In-progress filter.
+5. **Contrast deviations** (ink labels on orange; `accentInk` and `onPositiveContainer` for small text): kept, as no objection was raised.
+6. **Folder layout:** the Flutter project is built in `flutter_app/` and moved to the repo root in the cleanup commit before merge.
+
+The visual design (every screen, light and dark) is on the design canvas: https://claude.ai/artifact/Kpr4DzbvAN63C2FBc4nzjh
