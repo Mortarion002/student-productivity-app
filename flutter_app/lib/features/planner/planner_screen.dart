@@ -38,6 +38,35 @@ class PlannerScreen extends ConsumerWidget {
                 subtitle: tasks.isEmpty ? null : '$open open · ${tasks.length - open} done',
               ),
             ),
+            if (tasks.isNotEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(Space.screen, 4, Space.screen, 12),
+                sliver: SliverToBoxAdapter(
+                  child: IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (i, (f, label, color, icon)) in [
+                          (TaskFilter.upcoming, 'Upcoming', c.tileBlue, Icons.event_rounded),
+                          (TaskFilter.overdue, 'Overdue', c.tileOrange, Icons.bolt_rounded),
+                          (TaskFilter.done, 'Done', c.tileGreen, Icons.check_rounded),
+                        ].indexed) ...[
+                          if (i > 0) const SizedBox(width: 10),
+                          Expanded(
+                            child: StatTile(
+                              icon: icon,
+                              label: label,
+                              value: '${counts[f] ?? 0}',
+                              color: color,
+                              onTap: () => ref.read(plannerFilterProvider.notifier).set(f),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             SliverToBoxAdapter(
               child: FilterChipRow<TaskFilter>(
                 options: TaskFilter.values,

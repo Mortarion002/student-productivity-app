@@ -163,9 +163,10 @@ class NoteCard extends ConsumerWidget {
     final updated = relativeDay(note.updatedAt, now);
     final time = daysBetween(note.updatedAt, now) == 0 ? ' · ${DateFormat.jm().format(note.updatedAt)}' : '';
 
+    final pastel = c.pastels[note.id.codeUnits.fold(0, (a, b) => a + b) % c.pastels.length];
     return AppCard(
-      color: note.pinned ? c.tileBlue : null,
-      bordered: !note.pinned,
+      color: pastel,
+      bordered: false,
       radius: Radii.tile,
       padding: const EdgeInsets.all(14),
       onTap: () => context.push(Routes.note(note.id)),
@@ -192,14 +193,14 @@ class NoteCard extends ConsumerWidget {
             if (note.plainText.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(note.plainText,
-                  maxLines: 6, overflow: TextOverflow.ellipsis, style: PlannerText.body.copyWith(color: c.muted, fontSize: 14, height: 20 / 14)),
+                  maxLines: 6, overflow: TextOverflow.ellipsis, style: PlannerText.body.copyWith(color: c.ink.withValues(alpha: 0.72), fontSize: 14, height: 20 / 14)),
             ],
             const SizedBox(height: 8),
             Row(
               children: [
                 if (note.pinned) ...[Icon(Icons.push_pin_rounded, size: 14, color: c.ink), const SizedBox(width: 4)],
                 Expanded(
-                  child: Text('$updated$time', style: PlannerText.caption.copyWith(color: c.muted, fontSize: 12)),
+                  child: Text('$updated$time', style: PlannerText.caption.copyWith(color: c.ink.withValues(alpha: 0.6), fontSize: 12)),
                 ),
               ],
             ),

@@ -161,10 +161,12 @@ class _MonthSummary extends StatelessWidget {
     final showDelta = lastMonth > 0;
 
     return AppCard(
+      color: c.tileOrange,
+      bordered: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Overline('This month'),
+          Overline('This month', color: c.ink.withValues(alpha: 0.7)),
           const SizedBox(height: 6),
           Semantics(
             label: 'Spent this month: ${formatMoney(thisMonth)}',
@@ -180,7 +182,7 @@ class _MonthSummary extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: lower ? c.positiveContainer : c.tileOrange,
+                color: lower ? c.positiveContainer : c.surface,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
@@ -209,7 +211,7 @@ class _MonthSummary extends StatelessWidget {
                           child: LinearProgressIndicator(
                             value: ct.share,
                             minHeight: 8,
-                            backgroundColor: c.track,
+                            backgroundColor: c.surface.withValues(alpha: 0.6),
                             color: categoryColor(c, ct.category),
                           ),
                         ),
@@ -231,7 +233,8 @@ class _MonthSummary extends StatelessWidget {
               label: const Text('Insights'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: c.ink,
-                side: BorderSide(color: c.border),
+                backgroundColor: c.surface,
+                side: const BorderSide(color: Color(0xFF141414), width: 1.5),
                 minimumSize: const Size(48, 44),
                 shape: const StadiumBorder(),
                 textStyle: PlannerText.label.copyWith(fontSize: 14),

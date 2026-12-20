@@ -13,7 +13,7 @@ class PlannerApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
-      title: 'Student Planner',
+      title: 'Planner',
       debugShowCheckedModeBanner: false,
       theme: PlannerTheme.light(),
       darkTheme: PlannerTheme.dark(),

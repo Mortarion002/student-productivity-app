@@ -203,8 +203,9 @@ class FilterChipRow<T> extends StatelessWidget {
                   height: 38,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: ShapeDecoration(
-                    color: sel ? c.ink : c.surface,
-                    shape: StadiumBorder(side: BorderSide(color: sel ? c.ink : c.border)),
+                    color: sel ? c.lime : c.surface,
+                    shape: StadiumBorder(
+                        side: BorderSide(color: sel ? const Color(0xFF141414) : c.border, width: sel ? 1.5 : 1)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -212,14 +213,14 @@ class FilterChipRow<T> extends StatelessWidget {
                       if (lead != null) ...[lead, const SizedBox(width: 6)],
                       Text(label(o),
                           style: PlannerText.label.copyWith(
-                              fontSize: 13, color: sel ? c.bg : c.ink)),
+                              fontSize: 13, color: sel ? const Color(0xFF141414) : c.ink, fontWeight: sel ? FontWeight.w700 : FontWeight.w600)),
                       if (n != null) ...[
                         const SizedBox(width: 6),
                         Text('$n',
                             style: PlannerText.label.copyWith(
                                 fontSize: 13,
                                 fontFeatures: kTabular,
-                                color: sel ? c.bg.withValues(alpha: 0.7) : c.muted)),
+                                color: sel ? const Color(0xB3141414) : c.muted)),
                       ],
                     ],
                   ),
@@ -396,7 +397,9 @@ class EmptyState extends StatelessWidget {
 }
 
 class StatTile extends StatelessWidget {
-  const StatTile({super.key, required this.label, required this.value, this.color, this.sub, this.onTap});
+  const StatTile({super.key, required this.label, required this.value, this.color, this.sub, this.onTap, this.icon});
+
+  final IconData? icon;
 
   final String label;
   final String value;
@@ -418,6 +421,18 @@ class StatTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (icon != null) ...[
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: c.surface.withValues(alpha: 0.75),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 18, color: c.ink),
+              ),
+              const SizedBox(height: 10),
+            ],
             Text(label, style: PlannerText.label.copyWith(color: c.ink.withValues(alpha: 0.72))),
             const SizedBox(height: 4),
             FittedBox(
@@ -572,4 +587,24 @@ class BottomActionBar extends StatelessWidget {
       child: FilledButton(onPressed: onPressed, child: Text(label)),
     );
   }
+}
+
+/// Focuses [node] once the current route has finished animating in, so the
+/// keyboard doesn't open (and relayout the page) mid-transition.
+void focusAfterRouteTransition(State state, FocusNode node) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!state.mounted) return;
+    final anim = ModalRoute.of(state.context)?.animation;
+    if (anim == null || anim.isCompleted) {
+      node.requestFocus();
+      return;
+    }
+    void listener(AnimationStatus s) {
+      if (s != AnimationStatus.completed) return;
+      anim.removeStatusListener(listener);
+      if (state.mounted) node.requestFocus();
+    }
+
+    anim.addStatusListener(listener);
+  });
 }

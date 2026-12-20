@@ -26,7 +26,8 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
   ExpenseCategory _category = ExpenseCategory.food;
   late DateTime _day;
   Expense? _original;
-  bool _loading = true;
+  late bool _loading = widget.expenseId != null;
+  final _amountFocus = FocusNode();
   bool _missing = false;
   bool _saving = false;
 
@@ -44,7 +45,7 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
 
   Future<void> _load() async {
     if (_isNew) {
-      setState(() => _loading = false);
+      focusAfterRouteTransition(this, _amountFocus);
       return;
     }
     final e = await ref.read(expenseRepositoryProvider).get(widget.expenseId!);
@@ -107,6 +108,7 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
   @override
   void dispose() {
     _amount.dispose();
+    _amountFocus.dispose();
     _note.dispose();
     super.dispose();
   }
@@ -154,7 +156,7 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
             const Overline('Amount'),
             TextField(
               controller: _amount,
-              autofocus: _isNew,
+              focusNode: _amountFocus,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
               style: PlannerText.displayNumber.copyWith(color: c.ink),

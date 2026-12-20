@@ -8,7 +8,7 @@ import '../../core/theme/tokens.dart';
 import '../../ui/widgets.dart';
 
 const kSupportEmail = 'alternatewavelenght@gmail.com';
-const kAppName = 'Student Planner';
+const kAppName = 'Planner';
 
 /// Set from package info at startup (pubspec `version`).
 final appVersionProvider = Provider<String>((ref) => '2.0.0');
@@ -138,11 +138,9 @@ class AboutScreen extends ConsumerWidget {
             child: Semantics(
               label: '$kAppName app icon',
               image: true,
-              child: Container(
-                width: 76,
-                height: 76,
-                decoration: BoxDecoration(color: c.accent, borderRadius: BorderRadius.circular(24)),
-                child: Icon(Icons.check_box_outlined, size: 40, color: c.onAccent),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: Image.asset('assets/brand/icon_512.png', width: 84, height: 84),
               ),
             ),
           ),

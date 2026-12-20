@@ -36,8 +36,13 @@ android {
             applicationIdSuffix = ".dev"
             resValue("string", "app_name", "Planner (dev)")
         }
+        // Profile builds (for judging smoothness) also install beside the store app.
+        maybeCreate("profile").apply {
+            applicationIdSuffix = ".dev"
+            resValue("string", "app_name", "Planner (dev)")
+        }
         release {
-            resValue("string", "app_name", "Student Planner")
+            resValue("string", "app_name", "Planner")
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")

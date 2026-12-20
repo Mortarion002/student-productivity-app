@@ -78,7 +78,7 @@ class HomeScreen extends ConsumerWidget {
     String monthDelta() {
       if (lastMonth == 0) return DateFormat('MMMM').format(now);
       final d = thisMonth - lastMonth;
-      return '${d <= 0 ? '↓' : '↑'} ${formatMoneyShort(d.abs())} vs last month';
+      return '${d <= 0 ? '↓' : '↑'} ${formatMoneyShort(d.abs())}';
     }
 
     return Scaffold(
@@ -117,38 +117,66 @@ class HomeScreen extends ConsumerWidget {
             const SizedBox(height: 20),
             _HeroCard(summary: s, onAdd: () => context.push(Routes.newTask), onOpen: () => openPlanner()),
             const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: StatTile(
-                    label: 'Spent this month',
-                    value: formatMoneyShort(thisMonth),
-                    sub: monthDelta(),
-                    color: c.tileOrange,
-                    onTap: () => context.push(Routes.insights),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: StatTile(
+                      icon: Icons.currency_rupee_rounded,
+                      label: 'Spent',
+                      value: formatMoneyShort(thisMonth),
+                      sub: monthDelta(),
+                      color: c.tileOrange,
+                      onTap: () => context.push(Routes.insights),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: StatTile(
-                    label: 'Done this week',
-                    value: '${s.doneThisWeek}',
-                    sub: s.overdue > 0 ? '${s.overdue} overdue' : 'Nothing overdue',
-                    color: c.tileGreen,
-                    onTap: () => openPlanner(TaskFilter.done),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: StatTile(
+                      icon: Icons.check_rounded,
+                      label: 'Done',
+                      value: '${s.doneThisWeek}',
+                      sub: 'this week',
+                      color: c.tileGreen,
+                      onTap: () => openPlanner(TaskFilter.done),
+                    ),
                   ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: StatTile(
+                      icon: Icons.sticky_note_2_outlined,
+                      label: 'Notes',
+                      value: '${notes.length}',
+                      sub: notes.isEmpty ? 'none yet' : 'saved',
+                      color: c.tileBlue,
+                      onTap: () => context.go(Routes.notes),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (s.overdue > 0) ...[
+              const SizedBox(height: 10),
+              AppCard(
+                color: c.tileLemon,
+                bordered: false,
+                radius: Radii.tile,
+                padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+                onTap: () => openPlanner(TaskFilter.overdue),
+                child: Row(
+                  children: [
+                    Icon(Icons.bolt_rounded, color: c.ink),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text('${s.overdue} overdue ${s.overdue == 1 ? 'task' : 'tasks'}. Catch up?',
+                          style: PlannerText.titleSmall.copyWith(color: c.ink)),
+                    ),
+                    Icon(Icons.chevron_right_rounded, color: c.ink),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            StatTile(
-              label: 'Notes',
-              value: '${notes.length}',
-              sub: notes.isEmpty ? 'Nothing written yet' : 'Latest: ${notes.reduce((a, b) => a.updatedAt.isAfter(b.updatedAt) ? a : b).displayTitle}',
-              color: c.tileBlue,
-              onTap: () => context.go(Routes.notes),
-            ),
+              ),
+            ],
             const SizedBox(height: 12),
             SectionHeader(title: 'Up next', actionLabel: 'See all', onAction: () => openPlanner(TaskFilter.upcoming)),
             if (s.upNext.isEmpty)

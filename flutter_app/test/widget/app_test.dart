@@ -180,7 +180,7 @@ void main() {
         expect(tester.takeException(), isNull);
       }
       expect(find.text('Read chapter'), findsOneWidget);
-      await tester.tap(find.text('Spent this month'));
+      await tester.tap(find.text('Spent'));
       await tester.pumpAndSettle();
       expect(find.text('Insights'), findsOneWidget);
       expect(tester.takeException(), isNull);

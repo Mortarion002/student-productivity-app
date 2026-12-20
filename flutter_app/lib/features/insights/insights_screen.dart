@@ -75,7 +75,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
               children: [
                 Expanded(child: StatTile(label: 'Total spent', value: formatMoneyShort(d.total), color: c.tileOrange)),
                 const SizedBox(width: 10),
-                Expanded(child: StatTile(label: 'Avg per expense', value: formatMoneyShort(d.average))),
+                Expanded(child: StatTile(label: 'Avg per expense', value: formatMoneyShort(d.average), color: c.tileBlue)),
               ],
             ),
           ),
@@ -84,9 +84,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: StatTile(label: 'Transactions', value: '${d.count}')),
+                Expanded(child: StatTile(label: 'Transactions', value: '${d.count}', color: c.tileGreen)),
                 const SizedBox(width: 10),
-                Expanded(child: StatTile(label: 'Daily average', value: formatMoneyShort(d.dailyAverage))),
+                Expanded(child: StatTile(label: 'Daily average', value: formatMoneyShort(d.dailyAverage), color: c.tileLilac)),
               ],
             ),
           ),

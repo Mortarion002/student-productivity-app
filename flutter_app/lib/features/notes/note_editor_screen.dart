@@ -22,6 +22,7 @@ class NoteEditorScreen extends ConsumerStatefulWidget {
 class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
   final _title = TextEditingController();
   final _editorFocus = FocusNode();
+  final _titleFocus = FocusNode();
   final _scroll = ScrollController();
   QuillController? _controller;
   Note? _note;
@@ -43,21 +44,30 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
 
   Future<void> _load() async {
     final repo = ref.read(noteRepositoryProvider);
-    final n = _isNew ? repo.newDraft() : await repo.get(widget.noteId!);
+    if (_isNew) {
+      _apply(repo.newDraft());
+      focusAfterRouteTransition(this, _titleFocus);
+      return;
+    }
+    final n = await repo.get(widget.noteId!);
     if (!mounted) return;
     if (n == null) {
       setState(() => _missing = true);
       return;
     }
+    setState(() => _apply(n));
+  }
+
+  void _apply(Note n) {
     final doc = documentFromDelta(n.bodyDelta);
-    setState(() {
+    {
       _note = n;
       _title.text = n.title;
       _initialTitle = n.title;
       _attachments = [...n.attachments];
       _controller = QuillController(document: doc, selection: const TextSelection.collapsed(offset: 0));
       _initialDelta = documentToDelta(doc);
-    });
+    }
   }
 
   bool get _dirty {
@@ -147,6 +157,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
     _title.dispose();
     _controller?.dispose();
     _editorFocus.dispose();
+    _titleFocus.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -186,7 +197,7 @@ class _NoteEditorScreenState extends ConsumerState<NoteEditorScreen> {
                 children: [
                   TextField(
                     controller: _title,
-                    autofocus: _isNew,
+                    focusNode: _titleFocus,
                     textCapitalization: TextCapitalization.sentences,
                     style: PlannerText.title.copyWith(color: c.ink, fontSize: 24, height: 30 / 24),
                     maxLines: null,

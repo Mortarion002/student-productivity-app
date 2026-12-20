@@ -34,7 +34,26 @@ class PlannerPalette {
     required this.navIndicatorInk,
     required this.track,
     required this.categoryTransport,
+    required this.lime,
+    required this.sticker,
+    required this.tileLemon,
+    required this.tileLilac,
+    required this.glassHardShadow,
   });
+
+  /// Playful accent for the active nav pill and selected chips.
+  final Color lime;
+
+  /// Outline colour for sticker-style chrome (nav, chips, + button).
+  final Color sticker;
+  final Color tileLemon;
+  final Color tileLilac;
+
+  /// The 3 dp offset "sticker" shadow under the nav (transparent in dark mode).
+  final Color glassHardShadow;
+
+  /// Pastel card colours, cycled for notes and stat tiles.
+  List<Color> get pastels => [tileOrange, tileBlue, tileGreen, tileLemon, tileLilac];
 
   final Color bg;
   final Color surface;
@@ -89,15 +108,20 @@ class PlannerPalette {
     onHero: Color(0xFFFFFFFF),
     onHeroMuted: Color(0xFFB9BCC8),
     scrim: Color(0x6614182B),
-    glassTint: Color(0xA6FFFFFF),
+    glassTint: Color(0xB8FFFFFF),
     glassFallback: Color(0xEBFFFFFF),
     glassOutline: Color(0xB3FFFFFF),
     glassHighlight: Color(0xE6FFFFFF),
-    glassShadow: Color(0x1F14182B),
+    glassShadow: Color(0x2E000000),
     navIndicator: Color(0x24F2641E),
     navIndicatorInk: Color(0xFFB8440C),
     track: Color(0xFFEEEEEB),
     categoryTransport: Color(0xFF3A8FD0),
+    lime: Color(0xFF8CE36E),
+    sticker: Color(0xFF141414),
+    tileLemon: Color(0xFFFFF1BF),
+    tileLilac: Color(0xFFE9E1FF),
+    glassHardShadow: Color(0xFF141414),
   );
 
   static const dark = PlannerPalette(
@@ -131,6 +155,11 @@ class PlannerPalette {
     navIndicatorInk: Color(0xFFF2F3EF),
     track: Color(0xFF2A2E2B),
     categoryTransport: Color(0xFF6BB4EC),
+    lime: Color(0xFF8CE36E),
+    sticker: Color(0x29FFFFFF),
+    tileLemon: Color(0xFF3A3418),
+    tileLilac: Color(0xFF2A2540),
+    glassHardShadow: Color(0x00000000),
   );
 }
 

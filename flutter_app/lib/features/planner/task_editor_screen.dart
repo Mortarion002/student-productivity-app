@@ -28,7 +28,8 @@ class _TaskEditorScreenState extends ConsumerState<TaskEditorScreen> {
   Priority _priority = Priority.medium;
   TaskStatus _status = TaskStatus.todo;
   Task? _original;
-  bool _loading = true;
+  late bool _loading = widget.taskId != null;
+  final _titleFocus = FocusNode();
   bool _missing = false;
   bool _saving = false;
 
@@ -43,7 +44,7 @@ class _TaskEditorScreenState extends ConsumerState<TaskEditorScreen> {
 
   Future<void> _load() async {
     if (_isNew) {
-      setState(() => _loading = false);
+      focusAfterRouteTransition(this, _titleFocus);
       return;
     }
     final t = await ref.read(taskRepositoryProvider).get(widget.taskId!);
@@ -131,6 +132,7 @@ class _TaskEditorScreenState extends ConsumerState<TaskEditorScreen> {
   @override
   void dispose() {
     _title.dispose();
+    _titleFocus.dispose();
     _description.dispose();
     _course.dispose();
     super.dispose();
@@ -183,7 +185,7 @@ class _TaskEditorScreenState extends ConsumerState<TaskEditorScreen> {
           children: [
             TextField(
               controller: _title,
-              autofocus: _isNew,
+              focusNode: _titleFocus,
               textCapitalization: TextCapitalization.sentences,
               style: PlannerText.title.copyWith(color: c.ink),
               maxLines: null,
