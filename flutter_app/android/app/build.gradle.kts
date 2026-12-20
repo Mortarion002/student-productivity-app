@@ -34,12 +34,12 @@ android {
         debug {
             // Installs beside the store app, so testing never touches real data.
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "Planner (dev)")
+            resValue("string", "app_name", "Planner")
         }
         // Profile builds (for judging smoothness) also install beside the store app.
         maybeCreate("profile").apply {
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "Planner (dev)")
+            resValue("string", "app_name", "Planner")
         }
         release {
             resValue("string", "app_name", "Planner")

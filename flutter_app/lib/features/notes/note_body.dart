@@ -214,3 +214,39 @@ DefaultStyles noteStyles(BuildContext context) {
     link: base.copyWith(color: c.accentInk, decoration: TextDecoration.underline, decorationColor: c.accentInk),
   );
 }
+
+/// Cropped cover image for a note card: fills the card width at a fixed
+/// aspect, decoded at the size it's shown, with a tidy fallback.
+class NoteThumbnail extends StatelessWidget {
+  const NoteThumbnail({super.key, required this.files, required this.relativePath, this.aspectRatio = 4 / 3});
+
+  final FileStore files;
+  final String relativePath;
+  final double aspectRatio;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: AspectRatio(
+        aspectRatio: aspectRatio,
+        child: LayoutBuilder(
+          builder: (context, box) => Image.file(
+            files.resolve(relativePath),
+            fit: BoxFit.cover,
+            width: box.maxWidth,
+            height: box.maxHeight,
+            cacheWidth: (box.maxWidth * dpr).round().clamp(1, 1600),
+            excludeFromSemantics: true,
+            errorBuilder: (_, _, _) => ColoredBox(
+              color: c.surface.withValues(alpha: 0.5),
+              child: Center(child: Icon(Icons.image_outlined, color: c.ink.withValues(alpha: 0.5))),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

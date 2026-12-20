@@ -182,8 +182,7 @@ class NoteCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (cover != null) ...[
-              AttachmentImage(files: files, relativePath: cover.relativePath, size: double.infinity, radius: 12)
-                  .withHeight(72),
+              NoteThumbnail(files: files, relativePath: cover.relativePath),
               const SizedBox(height: 10),
             ],
             Text(note.displayTitle,
@@ -209,10 +208,6 @@ class NoteCard extends ConsumerWidget {
       ),
     );
   }
-}
-
-extension on Widget {
-  Widget withHeight(double h) => SizedBox(height: h, width: double.infinity, child: this);
 }
 
 Future<void> showNoteActions(BuildContext context, WidgetRef ref, Note note) async {
