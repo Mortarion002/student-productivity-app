@@ -23,10 +23,10 @@ Removed from the old app: the drawer, the fake profile, "Sign out", the accent-c
 
 ## 2. Repository layout
 
-During the build the Flutter project lives in `flutter_app/` next to the old Expo code (which stays until merge, as agreed). In the final cleanup commit before the PR, the Expo sources are removed and the Flutter project is moved to the repo root.
+The Flutter project lives at the repo root. (It was built in `flutter_app/` beside the old Expo code; the Expo sources were removed and the project hoisted in the cleanup commit before the PR.)
 
 ```
-flutter_app/
+./
   lib/
     main.dart                  bootstrap: DB open, legacy import, ProviderScope
     app/                       App widget, router, shell (glass nav + quick add)
@@ -67,7 +67,7 @@ Widget  ──watch──▶  Provider (Notifier / StreamProvider)  ──▶  R
 ```sql
 CREATE TABLE tasks(
   id TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '',
-  due_on TEXT, priority INTEGER NOT NULL, status INTEGER NOT NULL,
+  due_on TEXT, course TEXT NOT NULL DEFAULT '', priority INTEGER NOT NULL, status INTEGER NOT NULL,
   created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, completed_at INTEGER);
 CREATE TABLE expenses(
   id TEXT PRIMARY KEY, amount_minor INTEGER NOT NULL, category TEXT NOT NULL,
@@ -75,7 +75,7 @@ CREATE TABLE expenses(
   archived INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
 CREATE TABLE notes(
   id TEXT PRIMARY KEY, title TEXT NOT NULL, body_delta TEXT NOT NULL, plain_text TEXT NOT NULL,
-  pinned INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+  tags TEXT NOT NULL DEFAULT '[]', pinned INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
 CREATE TABLE note_attachments(
   id TEXT PRIMARY KEY, note_id TEXT NOT NULL REFERENCES notes(id) ON DELETE CASCADE,
   relative_path TEXT NOT NULL, width INTEGER, height INTEGER, created_at INTEGER NOT NULL);

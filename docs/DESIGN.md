@@ -409,6 +409,6 @@ Icons: Material Symbols Rounded (`material_symbols_icons`) (outlined at rest; fi
 3. **Removed:** the drawer, the fake profile, "Sign out" (there is no sign-in or sign-up anywhere) and the accent-colour picker.
 4. **Small enhancements:** left to my judgement. Kept: pin, notes search, Insights month stepper, full backup/restore, paise in amounts, the In-progress filter.
 5. **Contrast deviations** (ink labels on orange; `accentInk` and `onPositiveContainer` for small text): kept, as no objection was raised.
-6. **Folder layout:** the Flutter project is built in `flutter_app/` and moved to the repo root in the cleanup commit before merge.
+6. **Folder layout:** the Flutter project was built in `flutter_app/` and moved to the repo root in the cleanup commit before merge (done).
 
 The visual design (every screen, light and dark) is on the design canvas: https://claude.ai/artifact/Kpr4DzbvAN63C2FBc4nzjh
