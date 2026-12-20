@@ -222,9 +222,11 @@ class _TaskEditorScreenState extends ConsumerState<TaskEditorScreen> {
                         children: [
                           Icon(Icons.event_rounded, size: 20, color: c.ink),
                           const SizedBox(width: 10),
-                          Text(
-                            _due == null ? 'No due date' : '${relativeDay(_due!, now)} · ${DateFormat('EEE d MMM y').format(_due!)}',
-                            style: PlannerText.body.copyWith(color: _due == null ? c.muted : c.ink),
+                          Expanded(
+                            child: Text(
+                              _due == null ? 'No due date' : '${relativeDay(_due!, now)} · ${DateFormat('EEE d MMM y').format(_due!)}',
+                              style: PlannerText.body.copyWith(color: _due == null ? c.muted : c.ink),
+                            ),
                           ),
                         ],
                       ),

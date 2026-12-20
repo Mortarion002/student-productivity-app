@@ -201,11 +201,14 @@ class _MonthSummary extends StatelessWidget {
                   excludeSemantics: true,
                   child: Row(
                     children: [
-                      SizedBox(
-                        width: 86,
-                        child: Text(ct.category.label, style: PlannerText.caption.copyWith(color: c.ink)),
+                      Flexible(
+                        flex: 3,
+                        fit: FlexFit.tight,
+                        child: Text(ct.category.label,
+                            maxLines: 1, overflow: TextOverflow.ellipsis, style: PlannerText.caption.copyWith(color: c.ink)),
                       ),
                       Expanded(
+                        flex: 4,
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(4),
                           child: LinearProgressIndicator(
@@ -217,8 +220,14 @@ class _MonthSummary extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      Text(formatMoneyShort(ct.minor),
-                          style: PlannerText.caption.copyWith(color: c.ink, fontWeight: FontWeight.w700, fontFeatures: kTabular)),
+                      Flexible(
+                        flex: 3,
+                        child: Text(formatMoneyShort(ct.minor),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
+                            style: PlannerText.caption.copyWith(color: c.ink, fontWeight: FontWeight.w700, fontFeatures: kTabular)),
+                      ),
                     ],
                   ),
                 ),
@@ -236,6 +245,9 @@ class _MonthSummary extends StatelessWidget {
                 backgroundColor: c.surface,
                 side: const BorderSide(color: Color(0xFF141414), width: 1.5),
                 minimumSize: const Size(48, 44),
+                // Fixed padding: M3 scales button padding with text size,
+                // which overflows the card at large text on small phones.
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 shape: const StadiumBorder(),
                 textStyle: PlannerText.label.copyWith(fontSize: 14),
               ),

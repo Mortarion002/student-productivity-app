@@ -181,28 +181,34 @@ class ExpenseRow extends StatelessWidget {
       onTap: onTap,
       semanticLabel: '${expense.displayTitle}, ${formatMoney(expense.amountMinor)}, $meta',
       child: ExcludeSemantics(
-        child: Row(
-          children: [
-            CategoryGlyph(expense.category),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(expense.displayTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: PlannerText.titleSmall.copyWith(color: c.ink)),
-                  Text(meta, style: PlannerText.caption.copyWith(color: c.muted)),
-                ],
+        child: Builder(builder: (context) {
+          // At large text sizes the amount moves under the title instead of
+          // squeezing it off screen.
+          final stacked = MediaQuery.textScalerOf(context).scale(10) > 15;
+          final amount = Text(formatMoney(expense.amountMinor),
+              style: PlannerText.bodyStrong.copyWith(
+                  color: expense.archived ? c.muted : c.ink, fontWeight: FontWeight.w700));
+          return Row(
+            children: [
+              CategoryGlyph(expense.category),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(expense.displayTitle,
+                        maxLines: stacked ? 2 : 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: PlannerText.titleSmall.copyWith(color: c.ink)),
+                    Text(meta, style: PlannerText.caption.copyWith(color: c.muted)),
+                    if (stacked) amount,
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Text(formatMoney(expense.amountMinor),
-                style: PlannerText.bodyStrong.copyWith(
-                    color: expense.archived ? c.muted : c.ink, fontWeight: FontWeight.w700)),
-          ],
-        ),
+              if (!stacked) ...[const SizedBox(width: 8), amount],
+            ],
+          );
+        }),
       ),
     );
   }

@@ -182,7 +182,8 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
-              childAspectRatio: 1.35,
+              // Height grows with the text size so labels never clip.
+              mainAxisExtent: 52 + MediaQuery.textScalerOf(context).scale(13) * 1.4,
               children: [
                 for (final cat in ExpenseCategory.values)
                   Semantics(
@@ -208,7 +209,13 @@ class _ExpenseEditorScreenState extends ConsumerState<ExpenseEditorScreen> {
                           children: [
                             Icon(categoryIcon(cat), color: c.ink),
                             const SizedBox(height: 6),
-                            Text(cat.label, style: PlannerText.label.copyWith(color: c.ink, fontSize: 13)),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              child: Text(cat.label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: PlannerText.label.copyWith(color: c.ink, fontSize: 13)),
+                            ),
                           ],
                         ),
                       ),
@@ -274,13 +281,18 @@ class _DateChip extends StatelessWidget {
           customBorder: const StadiumBorder(),
           onTap: onTap,
           child: Container(
-            height: 44,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon != null) ...[Icon(icon, size: 18, color: selected ? c.bg : c.ink), const SizedBox(width: 6)],
-                Text(label, style: PlannerText.label.copyWith(fontSize: 14, color: selected ? c.bg : c.ink)),
+                Flexible(
+                  child: Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: PlannerText.label.copyWith(fontSize: 14, color: selected ? c.bg : c.ink)),
+                ),
               ],
             ),
           ),

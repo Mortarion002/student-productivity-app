@@ -22,7 +22,8 @@ class Harness {
   final ProviderContainer container;
 }
 
-Future<Harness> pumpApp(WidgetTester tester, {ThemeMode? theme, Future<void> Function(ProviderContainer c)? seed}) async {
+Future<Harness> pumpApp(WidgetTester tester,
+    {ThemeMode? theme, Future<void> Function(ProviderContainer c)? seed, Size size = const Size(1170, 2532), double textScale = 1}) async {
   sqfliteFfiInit();
   SharedPreferences.setMockInitialValues({if (theme != null) 'theme_mode': theme.name});
   final prefs = await SharedPreferences.getInstance();
@@ -35,12 +36,14 @@ Future<Harness> pumpApp(WidgetTester tester, {ThemeMode? theme, Future<void> Fun
     clockProvider.overrideWithValue(() => fixedNow),
   ]);
   if (seed != null) await seed(container);
-  tester.view.physicalSize = const Size(1170, 2532);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 3;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
   await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const PlannerApp()));
   await tester.pumpAndSettle();
   addTearDown(() async {
     tester.view.reset();
+    tester.platformDispatcher.clearTextScaleFactorTestValue();
     await tester.pumpWidget(const SizedBox());
     container.dispose();
     await db.close();
