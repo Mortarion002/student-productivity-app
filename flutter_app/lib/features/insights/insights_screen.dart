@@ -69,19 +69,26 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
             ),
           ],
           const SizedBox(height: 14),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-            childAspectRatio: MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 1.2 : 1.75,
-            children: [
-              StatTile(label: 'Total spent', value: formatMoneyShort(d.total), color: c.tileOrange),
-              StatTile(label: 'Avg per expense', value: formatMoneyShort(d.average)),
-              StatTile(label: 'Transactions', value: '${d.count}'),
-              StatTile(label: 'Daily average', value: formatMoneyShort(d.dailyAverage)),
-            ],
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: StatTile(label: 'Total spent', value: formatMoneyShort(d.total), color: c.tileOrange)),
+                const SizedBox(width: 10),
+                Expanded(child: StatTile(label: 'Avg per expense', value: formatMoneyShort(d.average))),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: StatTile(label: 'Transactions', value: '${d.count}')),
+                const SizedBox(width: 10),
+                Expanded(child: StatTile(label: 'Daily average', value: formatMoneyShort(d.dailyAverage))),
+              ],
+            ),
           ),
           const SizedBox(height: 14),
           AppCard(
