@@ -101,11 +101,17 @@ class NoteRepository {
     _db.notify(_tables);
   }
 
-  Future<void> delete(String id) async {
+  /// Deletes the note. With [keepFiles] the image files stay on disk so an
+  /// undo can restore the note with [save]; call [deleteFiles] later.
+  Future<void> delete(String id, {bool keepFiles = false}) async {
     final n = await get(id);
     await _db.db.delete(table, where: 'id = ?', whereArgs: [id]);
     _db.notify(_tables);
-    for (final a in n?.attachments ?? const <Attachment>[]) {
+    if (n != null && !keepFiles) await deleteFiles(n);
+  }
+
+  Future<void> deleteFiles(Note n) async {
+    for (final a in n.attachments) {
       await files.deleteQuietly(a.relativePath);
     }
   }
